@@ -6,7 +6,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import joblib as jb
-
+import pytest
+from sklearn.exceptions import NotFittedError
 
 class model:
    def __init__(self,inputs:pd.core.frame.DataFrame = None,output:np.ndarray = None, hidden_layer:int = 0, iter_max:int = 0, rng_state:int = 0,test_size:int = 0, file_path:str = "", stocked:bool = False  ):
@@ -33,7 +34,7 @@ class model:
       '''Retourne le score R2 de la courbe du modèle.'''
       return self.model.score(self.__x_test, self.__y_test)
    def predict(self, to_predict:pd.core.frame.DataFrame) -> float:
-      return self.model.predict(to_predict)
+      return self.model.predict(to_predict)[0]
    @staticmethod
    def numériser_categories(df:pd.core.frame.DataFrame):
       '''Prend en entré le dataframe contenant les variables et remplace les variables catégoricielles par des entiers'''
@@ -66,7 +67,7 @@ class model:
    def save_model(self):
       jb.dump(value = self.model, filename="model_file")
 
- 
+
 
 
 #path = os.path.join("C:\\Ecole\\inf1007\\Projet_final_1007", "C:\\Ecole\\inf1007\\Projet_final_1007\\donnees.csv")

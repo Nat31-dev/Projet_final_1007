@@ -3,53 +3,127 @@ from tkinter import messagebox
 import os
 from model import model
 from data import data_explorer 
+import csv
 
 
 
 
-
-def assigner():
+def execute_prediction():
     """
-    Assigne chaque variable dans la fonction de calcul du modele
+    Assigne chaque variable dans la fonction de calcul du modele, puis execute le modele
     """
-    domaine_etude = liste_domaine[domaine.get()]
-    niveau_etude = liste_niveaux[niveau.get()]
-    gpa_before = float(gpa_avant.get())
-    heures = float(heure_ia_semaine.get())
-    usage = liste_usages[usage_principal.get()]
-    prompt = liste_prompt[prompt_engineering.get()]
+    erreur = False
+
+    try:
+        domaine_etude = liste_domaine[domaine.get()]
+    except IndexError:
+        messagebox.showerror(title="Erreur dans votre domaine", message="La valeur entrée doit être située dans la liste")
+        erreur = True
+    
+    try:
+        niveau_etude = liste_niveaux[niveau.get()]
+    except IndexError:
+        messagebox.showerror(title="Erreur dans votre niveaux d'etudes", message="La valeur entrée doit être située dans la liste")
+        erreur = True
+
+    try:
+        gpa_before = float(gpa_avant.get())
+        if(gpa_before < 0 or gpa_before > 4):
+            messagebox.showerror(title="Erreur dans votre GPA", message="La valeur entrée doit être située entre 0 et 4 inclusivement")
+            erreur = True
+    except ValueError:
+        messagebox.showerror(title="Erreur dans votre GPA", message="La valeur entrée doit être numérique")
+        erreur = True
+
+    try:
+        heures = float(heure_ia_semaine.get())
+        if(heures < 0):
+            messagebox.showerror(title="Erreur dans les heures d'utilisation de l'IA", message="La valeur entrée doit être plus grande que 0")
+            erreur = True
+    except ValueError:
+        messagebox.showerror(title="Erreur dans les heures d'utilisation de l'IA", message="La valeur entrée doit être numérique")
+        erreur = True
+
+    try:
+        usage = liste_usages[usage_principal.get()]
+    except IndexError:
+        messagebox.showerror(title="Erreur dans votre usage de l'IA", message="La valeur entrée doit être située dans la liste")
+        erreur = True
+
+    try:
+        prompt = liste_prompt[prompt_engineering.get()]
+    except IndexError:
+        messagebox.showerror(title="Erreur dans votre niveaux en prompt engineering", message="La valeur entrée doit être située dans la liste")
+        erreur = True
+
     outils = outils_ia.get()
-    abonnement_payant = abonnement.get() == 1
-    etude_trad = float(etude.get())
+    if(type(outils) is not int or outils < 0 or outils > 10):
+        erreur = True
+
+    try:
+        abonnement_payant = abonnement.get() == 1
+    except ValueError:
+        messagebox.showerror(title="Erreur dans votre abonnement payant", message="La valeur entrée doit être 1(actif) ou 0(inactif)")
+        erreur = True
+
+    try:
+        etude_trad = float(etude.get())
+        if(etude_trad < 0):
+            messagebox.showerror(title="Erreur dans vos heures d'étude", message="La valeur entrée doit être plus grande que 0")
+            erreur = True
+    except ValueError:
+        messagebox.showerror(title="Erreur dans vos heures d'étude", message="La valeur entrée doit être numérique")
+        erreur = True
+
     dependance_percu = dependance.get()
-    politique_ia = liste_politique[politique.get()]
+    if(type(dependance_percu) is not int or dependance_percu < 0 or dependance_percu > 10):
+        erreur = True
+
+    try:
+        politique_ia = liste_politique[politique.get()]
+    except IndexError:
+        messagebox.showerror(title="Erreur dans votre politique", message="La valeur entrée doit être située dans la liste")
+        erreur = True
+    
     anxieu = anxiete.get()
+    if(type(anxieu) is not int or anxieu < 0 or anxieu > 10):
+        erreur = True
 
-    stock = True
-    if not stock:
-        donne = data_explorer("donnees.csv")
-        out = donne.df["Post_Semester_GPA"]
-        donne.suprimer_categories(["Student_ID", "Post_Semester_GPA", "Skill_Retention_Score", "Burnout_Risk_Level"], True)
-        mod = model(inputs=donne.df,output=out.values.ravel(),hidden_layer=10, iter_max=20000, rng_state=0, test_size=0.3,stocked=stock )
-        print(mod.train())
-        mod.save_model()
-    else:
-        donne = data_explorer("donnees.csv")
-        out = donne.df["Post_Semester_GPA"]
-        donne.suprimer_categories(["Student_ID", "Post_Semester_GPA", "Skill_Retention_Score", "Burnout_Risk_Level"], True)
-        mod = model(file_path="model_file", inputs=donne.df,output=out.values.ravel(),hidden_layer=10, iter_max=20000, rng_state=0, test_size=0.3,stocked=stock)
+    if(not erreur):
+        stock = True
+        if not stock:
+            donne = data_explorer("donnees.csv")
+            out = donne.df["Post_Semester_GPA"]
+            donne.suprimer_categories(["Student_ID", "Post_Semester_GPA", "Skill_Retention_Score", "Burnout_Risk_Level"], True)
+            mod = model(inputs=donne.df,output=out.values.ravel(),hidden_layer=10, iter_max=20000, rng_state=0, test_size=0.3,stocked=stock )
+            print(mod.train())
+            mod.save_model()
+        else:
+            donne = data_explorer("donnees.csv")
+            out = donne.df["Post_Semester_GPA"]
+            donne.suprimer_categories(["Student_ID", "Post_Semester_GPA", "Skill_Retention_Score", "Burnout_Risk_Level"], True)
+            mod = model(file_path="model_file", inputs=donne.df,output=out.values.ravel(),hidden_layer=10, iter_max=20000, rng_state=0, test_size=0.3,stocked=stock)
 
-    student = model.create_student(domaine_etude, niveau_etude, gpa_before, heures,
+        student = model.create_student(domaine_etude, niveau_etude, gpa_before, heures,
                                    usage, prompt, outils, abonnement_payant,
                                    etude_trad, dependance_percu, politique_ia,
                                    anxieu)
     
-    new_gpa = mod.predict(student)
-    print(new_gpa)
+        new_gpa = mod.predict(student)
+        if(new_gpa > 4):
+            new_gpa = 4.0
+        elif(new_gpa < 0):
+            new_gpa = 0.0
 
-    show_GPA(new_gpa)
-    create_figure_tabs()
+        r2 = mod.R2_score()
 
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "predictions.csv")
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow([round(new_gpa, 3), r2])
+
+        show_GPA(round(new_gpa, 3), r2)
+        create_figure_tabs()
 
 
 def create_figure_tabs():
@@ -71,7 +145,7 @@ def create_figure_tabs():
             label.pack()
             
 
-def show_GPA(new_gpa : int):
+def show_GPA(new_gpa : int, r2_score : int):
     """
     Produit une fenetre pour le nouveaux GPA, puis l'affiche
     """
@@ -79,6 +153,8 @@ def show_GPA(new_gpa : int):
     win.title("Nouveaux GPA")
     label = tkinter.Label(win, text=f"Votre nouveau GPA serait : {new_gpa}", font=("Arial", 30, "bold"))
     label.pack()
+    label_2 = tkinter.Label(win, text=f"L'indice de confiance R2 : {r2_score}", font=("Arial", 30, "bold"))
+    label_2.pack()
 
             
 
@@ -219,7 +295,7 @@ anxiete = tkinter.Scale(window,
 anxiete.grid(row=29, column=4)
 
 
-boutton_predire = tkinter.Button(window, text="Prédire", command=assigner)
+boutton_predire = tkinter.Button(window, text="Prédire", command=execute_prediction)
 boutton_predire.grid(row= 27, column=2)
 boutton_predire.config(
               font=("Arial", 20, "bold"),

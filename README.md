@@ -9,7 +9,7 @@ Résultats du test de couverture (coverage) :
 
 Name            Stmts   Miss Branch BrPart  Cover   Missing
 -----------------------------------------------------------
-formulaire.py      59      2     12      0    97%   51-52
+tester_prediction.py      59      2     12      0    97%   51-52
 -----------------------------------------------------------
 92 passed in 0.14s
 
